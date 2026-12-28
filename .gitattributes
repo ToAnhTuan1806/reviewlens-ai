@@ -1,0 +1,106 @@
+# ==============================================================================
+# ReviewLens AI — .gitattributes
+# Chuẩn hóa line endings tương thích Windows/Linux (LF mặc định cho mã nguồn)
+# ==============================================================================
+
+# Auto-detect text files and normalize to LF
+* text=auto eol=lf
+
+# --- Source code ---
+*.py            text eol=lf
+*.pyi           text eol=lf
+*.js            text eol=lf
+*.jsx           text eol=lf
+*.ts            text eol=lf
+*.tsx           text eol=lf
+*.mjs           text eol=lf
+*.cjs           text eol=lf
+*.html          text eol=lf
+*.css           text eol=lf
+*.scss          text eol=lf
+*.sql           text eol=lf
+*.ipynb         text eol=lf
+
+# --- Scripts ---
+*.sh            text eol=lf
+*.bash          text eol=lf
+*.zsh           text eol=lf
+*.ps1           text eol=lf
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+
+# --- Config, Data metadata & Documentation ---
+*.json          text eol=lf
+*.yaml          text eol=lf
+*.yml           text eol=lf
+*.toml          text eol=lf
+*.ini           text eol=lf
+*.cfg           text eol=lf
+*.md            text eol=lf
+*.txt           text eol=lf
+*.dvc           text eol=lf
+*.env.example   text eol=lf
+.gitignore      text eol=lf
+.gitattributes  text eol=lf
+.dvcignore      text eol=lf
+.gitkeep        text eol=lf
+Dockerfile      text eol=lf
+*.dockerfile    text eol=lf
+Makefile        text eol=lf
+
+# --- Binary files ---
+# Images
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.ico           binary
+*.webp          binary
+*.bmp           binary
+*.tiff          binary
+*.psd           binary
+
+# Fonts
+*.woff          binary
+*.woff2         binary
+*.ttf           binary
+*.otf           binary
+*.eot           binary
+
+# Documents & Media
+*.pdf           binary
+*.docx          binary
+*.xlsx          binary
+*.pptx          binary
+*.mp3           binary
+*.mp4           binary
+*.wav           binary
+
+# Archives
+*.zip           binary
+*.tar           binary
+*.gz            binary
+*.tgz           binary
+*.7z            binary
+*.rar           binary
+
+# ML artifacts, datasets & databases
+*.pt            binary
+*.pth           binary
+*.bin           binary
+*.ckpt          binary
+*.onnx          binary
+*.safetensors   binary
+*.pkl           binary
+*.pickle        binary
+*.joblib        binary
+*.h5            binary
+*.hdf5          binary
+*.keras         binary
+*.xgb           binary
+*.parquet       binary
+*.feather       binary
+*.arrow         binary
+*.sqlite        binary
+*.db            binary
+*.whl           binary

@@ -1,0 +1,150 @@
+# ==============================================================================
+# ReviewLens AI — .gitignore
+# ==============================================================================
+
+# --- Python virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.conda/
+conda-meta/
+
+# --- Python cache & test/lint artifacts ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+
+# --- Node.js & Frontend dependencies ---
+node_modules/
+.pnp
+.pnp.js
+
+# --- Build outputs ---
+dist/
+build/
+out/
+.next/
+.nuxt/
+.vite/
+.parcel-cache/
+.turbo/
+storybook-static/
+coverage/
+*.tsbuildinfo
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.secret
+secrets/
+
+# --- IDE & OS files ---
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Jupyter checkpoints ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# --- ML model artifacts ---
+ml/models/**
+!ml/models/**/
+!ml/models/**/.gitkeep
+!ml/models/**/*.dvc
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+*.safetensors
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.keras
+*.xgb
+*.model
+*.ubj
+
+# --- Large datasets (managed via DVC) ---
+ml/data/**
+!ml/data/**/
+!ml/data/**/.gitkeep
+!ml/data/**/*.dvc
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.jsonl
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# --- DVC cache & local configuration ---
+# Keep DVC metadata tracked by Git (.dvc/config, .dvc/.gitignore, *.dvc, dvc.yaml, dvc.lock, .dvcignore)
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+
+# --- MLflow artifacts & local tracking store ---
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
+# --- Explicit exceptions: always keep .gitkeep and DVC metadata trackable ---
+!**/.gitkeep
+!*.dvc
+!dvc.yaml
+!dvc.lock
+!.dvcignore
+!.dvc/config
+!.dvc/.gitignore
