@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:18.7-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-reviewlens}
+      POSTGRES_USER: ${POSTGRES_USER:-reviewlens_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reviewlens_dev_password_change_me}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18 official image requires mounting /var/lib/postgresql (NOT /var/lib/postgresql/data)
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-reviewlens_dev} -d ${POSTGRES_DB:-reviewlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - reviewlens_net
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      AI_DEVICE: cpu
+      SENTIMENT_MODEL_PATH: ${SENTIMENT_MODEL_PATH:-}
+      TOPIC_MODEL_PATH: ${TOPIC_MODEL_PATH:-}
+    ports:
+      - "127.0.0.1:${AI_SERVICE_PORT:-8100}:8100"
+    networks:
+      - reviewlens_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-ReviewLens AI}
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-reviewlens_dev}:${POSTGRES_PASSWORD:-reviewlens_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-reviewlens}
+      AI_SERVICE_URL: http://ai-service:8100
+      AI_SERVICE_TIMEOUT_SECONDS: ${AI_SERVICE_TIMEOUT_SECONDS:-5.0}
+      BACKEND_CORS_ORIGINS: http://127.0.0.1:${FRONTEND_PORT:-5173},http://localhost:${FRONTEND_PORT:-5173}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    networks:
+      - reviewlens_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - reviewlens_net
+
+  mlflow:
+    profiles: ["mlops"]
+    build:
+      context: ./mlops
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    networks:
+      - reviewlens_net
+
+volumes:
+  postgres_data:
+  mlflow_data:
+
+networks:
+  reviewlens_net:
+    driver: bridge

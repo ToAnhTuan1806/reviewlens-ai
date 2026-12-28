@@ -1,0 +1,41 @@
+# Example shared ML configuration — RL-BASE Foundation (PROPOSED TEMPLATE)
+# Real experiment configs are created per model in feature phases after dataset approval.
+
+experiment:
+  name: "reviewlens-example-template"
+  task: "sentiment" # sentiment | topic
+  random_seed: 42
+  tracking_uri: "http://127.0.0.1:5000"
+
+dataset:
+  dataset_version: "TBD"
+  split_id: "TBD"
+  text_column: "review_text"
+  sentiment_label_column: "sentiment_label"
+  topic_label_column: "topic_label"
+  # Proposed label mapping — must be reviewed by the full team before real experiments
+  sentiment_labels:
+    - "negative"
+    - "neutral"
+    - "positive"
+
+training:
+  device: "auto" # auto | cpu | cuda
+  # Safe starting hyperparameters for Transformer fine-tuning on 8 GB VRAM GPUs
+  transformer_defaults:
+    max_length: 256
+    per_device_train_batch_size: 8
+    gradient_accumulation_steps: 2
+    bf16: true
+    gradient_checkpointing: true
+    learning_rate: 2.0e-5
+    num_train_epochs: 3
+
+evaluation:
+  required_metrics:
+    - "accuracy"
+    - "precision_macro"
+    - "recall_macro"
+    - "macro_f1"
+    - "weighted_f1"
+    - "confusion_matrix"
