@@ -38,7 +38,7 @@ node_modules/
 .pnp
 .pnp.js
 
-# --- Build outputs ---
+# --- Build outputs & Browser test caches ---
 dist/
 build/
 out/
@@ -50,6 +50,10 @@ out/
 storybook-static/
 coverage/
 *.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+.playwright/
 
 # --- Environment & Secrets ---
 .env
@@ -93,6 +97,7 @@ ml/models/**
 !ml/models/**/
 !ml/models/**/.gitkeep
 !ml/models/**/*.dvc
+!ml/models/**/README.md
 *.pt
 *.pth
 *.bin
@@ -114,6 +119,7 @@ ml/data/**
 !ml/data/**/
 !ml/data/**/.gitkeep
 !ml/data/**/*.dvc
+!ml/data/**/README.md
 *.csv
 *.tsv
 *.parquet
@@ -127,6 +133,11 @@ ml/data/**
 *.7z
 *.rar
 
+# --- Narrow exception for small synthetic CSV test fixtures only ---
+!tests/fixtures/**/*.csv
+!backend/tests/fixtures/**/*.csv
+!ml/tests/fixtures/**/*.csv
+
 # --- DVC cache & local configuration ---
 # Keep DVC metadata tracked by Git (.dvc/config, .dvc/.gitignore, *.dvc, dvc.yaml, dvc.lock, .dvcignore)
 .dvc/cache/
@@ -139,8 +150,13 @@ mlartifacts/
 mlflow.db
 mlflow.db-shm
 mlflow.db-wal
+mlops/mlruns/
+mlops/mlartifacts/
+mlops/*.db
+mlops/*.db-shm
+mlops/*.db-wal
 
-# --- Explicit exceptions: always keep .gitkeep and DVC metadata trackable ---
+# --- Explicit exceptions: always keep .gitkeep, lockfiles, and DVC metadata trackable ---
 !**/.gitkeep
 !*.dvc
 !dvc.yaml
@@ -148,3 +164,5 @@ mlflow.db-wal
 !.dvcignore
 !.dvc/config
 !.dvc/.gitignore
+!uv.lock
+!package-lock.json

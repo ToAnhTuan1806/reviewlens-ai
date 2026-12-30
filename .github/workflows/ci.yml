@@ -1,0 +1,166 @@
+name: ReviewLens AI CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev, "feature/*"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (Node 26)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  backend:
+    name: Backend (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.18"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Sync locked dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Pytest
+        run: uv run pytest -v
+
+  ai-service:
+    name: AI Service CPU (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.18"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: ai-service/uv.lock
+
+      - name: Sync locked CPU dependencies
+        run: uv sync --locked --extra cpu
+
+      - name: Ruff lint
+        run: uv run --no-sync ruff check .
+
+      - name: Pytest
+        run: uv run --no-sync pytest -v
+
+  ml:
+    name: ML Foundation CPU (Python 3.12)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.18"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: ml/uv.lock
+
+      - name: Sync locked CPU dependencies
+        run: uv sync --locked --extra cpu
+
+      - name: Ruff lint
+        run: uv run --no-sync ruff check .
+
+      - name: CPU ML import & tensor smoke test
+        run: |
+          uv run --no-sync python -c "
+          import numpy, pandas, sklearn, xgboost, underthesea, torch, transformers, datasets, accelerate
+          t = torch.tensor([1.0, 2.0, 3.0])
+          assert float(t.sum()) == 6.0
+          print('ML CPU smoke OK:', torch.__version__)
+          "
+
+      - name: Shared ML utility tests
+        run: uv run --no-sync pytest -v
+
+  mlops:
+    name: MLOps Foundation (DVC & MLflow)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mlops
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.18"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: mlops/uv.lock
+
+      - name: Sync locked dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Check DVC & MLflow availability
+        run: |
+          uv run dvc --version
+          uv run mlflow --version
+
+      - name: Pytest
+        run: uv run pytest -v
