@@ -171,7 +171,7 @@ docker compose stop
 2. Terminal 1 — AI Service:
    ```powershell
    Set-Location ai-service
-   uv run uvicorn app.main:app --host 127.0.0.1 --port 8100 --reload
+   uv run --no-sync uvicorn app.main:app --host 127.0.0.1 --port 8100 --reload
    ```
 3. Terminal 2 — Backend API:
    ```powershell
@@ -265,7 +265,7 @@ uv run pytest -v
   uv sync --locked --extra cu132
   uv run --no-sync python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
   ```
-- **Lưu ý:** Không cần tự cài CUDA Toolkit (`nvcc`); wheel PyTorch `2.16.0+cu132` đã đóng gói sẵn CUDA runtime. Nếu cài thêm công cụ phân tích notebook (tùy chọn): `uv sync --locked --extra cpu --extra research`.
+- **Lưu ý:** Không cần tự cài CUDA Toolkit (`nvcc`); wheel PyTorch `2.16.0+cu132` đã đóng gói sẵn CUDA runtime. Luôn dùng `uv run --no-sync` khi chạy lệnh trong `ml/` và `ai-service/` để không vô tình ghi đè extra PyTorch (`cpu`/`cu132`) đã cài. Nếu cài thêm công cụ phân tích notebook (tùy chọn): `uv sync --locked --extra cpu --extra research`.
 
 ---
 
